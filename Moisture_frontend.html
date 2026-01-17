@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Moisture Detector</title>
+    <style>
+        body {
+            color: black;
+            background-color: bisque;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .card {
+            color: black;
+            background-color: #e1cda3;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>Smart Moisture Detector</h2>
+        <h2>Moisture Level : <span id="mlevel">0</span> %</h2>
+        <h2>Soil Type : <span id="stype"></span></h2>
+    </div>
+
+    <script>
+        const moistureLevel = document.getElementById("mlevel");
+        const soilType = document.getElementById("stype");
+        const apiUrl = "https://api.thingspeak.com/channels/2057323/feeds.json?api_key=TCZ165QGNRQMWDRD&results=1";
+
+        const interval = setInterval(async function () {
+            await getSensorValues();
+        }, 5000);
+
+        async function getSensorValues() {
+            let response = await fetch(apiUrl);
+            if (response.ok) {
+                let data = await response.json();
+                let mlevel = data.feeds[0]["field1"];
+                moistureLevel.innerText = mlevel;
+                if (mlevel >= 0 && mlevel <= 20) {
+                    soilType.innerText = "Bone dry";
+                } else if (mlevel > 20 && mlevel <= 40) {
+                    soilType.innerText = "Dry as dust";
+                } else if (mlevel > 40 && mlevel <= 60) {
+                    soilType.innerText = "Just right";
+                } else if (mlevel > 60 && mlevel <= 80) {
+                    soilType.innerText = "Damp and happy";
+                } else {
+                    soilType.innerText = "Soggy mess";
+                }
+            } else {
+                alert("HTTP-Error: " + response.status);
+            }
+        }
+    </script>
+</body>
+
+</html>
